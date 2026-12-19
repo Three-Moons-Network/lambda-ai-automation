@@ -19,10 +19,10 @@ from src.handler import (
     validate_request,
 )
 
-
 # ---------------------------------------------------------------------------
 # validate_request
 # ---------------------------------------------------------------------------
+
 
 class TestValidateRequest:
     def test_valid_summarize(self):
@@ -32,11 +32,13 @@ class TestValidateRequest:
         assert req.context is None
 
     def test_valid_with_context(self):
-        req = validate_request({
-            "task": "classify",
-            "input_text": "I love this product",
-            "context": {"categories": ["positive", "negative"]},
-        })
+        req = validate_request(
+            {
+                "task": "classify",
+                "input_text": "I love this product",
+                "context": {"categories": ["positive", "negative"]},
+            }
+        )
         assert req.context == {"categories": ["positive", "negative"]}
 
     def test_all_tasks_accepted(self):
@@ -66,7 +68,9 @@ class TestValidateRequest:
 
     def test_invalid_context_type_raises(self):
         with pytest.raises(ValueError, match="context"):
-            validate_request({"task": "summarize", "input_text": "test", "context": "not a dict"})
+            validate_request(
+                {"task": "summarize", "input_text": "test", "context": "not a dict"}
+            )
 
     def test_task_is_lowercased_and_stripped(self):
         req = validate_request({"task": "  SUMMARIZE  ", "input_text": "test"})
@@ -77,13 +81,16 @@ class TestValidateRequest:
 # build_user_message
 # ---------------------------------------------------------------------------
 
+
 class TestBuildUserMessage:
     def test_simple_message(self):
         req = TaskRequest(task="summarize", input_text="Hello")
         assert build_user_message(req) == "Hello"
 
     def test_message_with_context(self):
-        req = TaskRequest(task="classify", input_text="Hello", context={"labels": ["a", "b"]})
+        req = TaskRequest(
+            task="classify", input_text="Hello", context={"labels": ["a", "b"]}
+        )
         msg = build_user_message(req)
         assert "Hello" in msg
         assert "Additional context" in msg
@@ -93,6 +100,7 @@ class TestBuildUserMessage:
 # ---------------------------------------------------------------------------
 # lambda_handler (integration with mocked Anthropic)
 # ---------------------------------------------------------------------------
+
 
 def _mock_anthropic_response(text: str = "Mock result") -> MagicMock:
     """Build a mock that mimics anthropic.messages.create() response."""
@@ -108,11 +116,15 @@ class TestLambdaHandler:
     @patch("src.handler.anthropic.Anthropic")
     def test_successful_summarize(self, mock_client_cls):
         mock_client = MagicMock()
-        mock_client.messages.create.return_value = _mock_anthropic_response("Summary here")
+        mock_client.messages.create.return_value = _mock_anthropic_response(
+            "Summary here"
+        )
         mock_client_cls.return_value = mock_client
 
         event = {
-            "body": json.dumps({"task": "summarize", "input_text": "Long text to summarize"}),
+            "body": json.dumps(
+                {"task": "summarize", "input_text": "Long text to summarize"}
+            ),
             "path": "/task",
             "httpMethod": "POST",
         }
@@ -128,9 +140,13 @@ class TestLambdaHandler:
 
     @patch("src.handler.anthropic.Anthropic")
     def test_successful_classify(self, mock_client_cls):
-        mock_response = '{"label": "positive", "confidence": 0.95, "reasoning": "upbeat tone"}'
+        mock_response = (
+            '{"label": "positive", "confidence": 0.95, "reasoning": "upbeat tone"}'
+        )
         mock_client = MagicMock()
-        mock_client.messages.create.return_value = _mock_anthropic_response(mock_response)
+        mock_client.messages.create.return_value = _mock_anthropic_response(
+            mock_response
+        )
         mock_client_cls.return_value = mock_client
 
         event = {
