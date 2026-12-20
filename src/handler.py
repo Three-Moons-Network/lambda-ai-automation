@@ -38,9 +38,11 @@ ALLOWED_TASKS = {"summarize", "classify", "extract", "respond"}
 # Data classes
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class TaskRequest:
     """Validated inbound request."""
+
     task: str
     input_text: str
     context: dict[str, Any] | None = None
@@ -49,6 +51,7 @@ class TaskRequest:
 @dataclass
 class TaskResponse:
     """Structured outbound response."""
+
     task: str
     result: str
     model: str
@@ -91,6 +94,7 @@ SYSTEM_PROMPTS: dict[str, str] = {
 # Core logic
 # ---------------------------------------------------------------------------
 
+
 def validate_request(body: dict[str, Any]) -> TaskRequest:
     """Parse and validate the incoming request body."""
     task = body.get("task", "").strip().lower()
@@ -118,7 +122,9 @@ def build_user_message(request: TaskRequest) -> str:
     parts = [request.input_text]
 
     if request.context:
-        parts.append(f"\n\nAdditional context:\n{json.dumps(request.context, indent=2)}")
+        parts.append(
+            f"\n\nAdditional context:\n{json.dumps(request.context, indent=2)}"
+        )
 
     return "\n".join(parts)
 
@@ -159,6 +165,7 @@ def invoke_claude(request: TaskRequest) -> TaskResponse:
 # Lambda entry point
 # ---------------------------------------------------------------------------
 
+
 def lambda_handler(event: dict, context: Any) -> dict:
     """
     AWS Lambda handler for API Gateway (REST or HTTP API).
@@ -173,7 +180,10 @@ def lambda_handler(event: dict, context: Any) -> dict:
       - 400 on validation errors
       - 500 on unexpected failures
     """
-    logger.info("Received event", extra={"path": event.get("path"), "method": event.get("httpMethod")})
+    logger.info(
+        "Received event",
+        extra={"path": event.get("path"), "method": event.get("httpMethod")},
+    )
 
     try:
         # Parse body — API Gateway may pass string or dict
@@ -213,11 +223,16 @@ def lambda_handler(event: dict, context: Any) -> dict:
         }
 
     except anthropic.APIError as exc:
-        logger.error("Anthropic API error", extra={"error": str(exc), "status": getattr(exc, "status_code", None)})
+        logger.error(
+            "Anthropic API error",
+            extra={"error": str(exc), "status": getattr(exc, "status_code", None)},
+        )
         return {
             "statusCode": 502,
             "headers": {"Content-Type": "application/json"},
-            "body": json.dumps({"error": "AI service temporarily unavailable. Please retry."}),
+            "body": json.dumps(
+                {"error": "AI service temporarily unavailable. Please retry."}
+            ),
         }
 
     except Exception:

@@ -204,10 +204,10 @@ resource "aws_lambda_function" "ai_handler" {
 
   environment {
     variables = {
-      ENVIRONMENT    = var.environment
+      ENVIRONMENT     = var.environment
       ANTHROPIC_MODEL = var.anthropic_model
-      MAX_TOKENS     = tostring(var.max_tokens)
-      LOG_LEVEL      = var.environment == "prod" ? "WARNING" : "INFO"
+      MAX_TOKENS      = tostring(var.max_tokens)
+      LOG_LEVEL       = var.environment == "prod" ? "WARNING" : "INFO"
       # The Lambda reads the API key from env — set via SSM at deploy time
       # or use the Secrets Manager extension. For this demo, we set it directly.
       ANTHROPIC_API_KEY = var.anthropic_api_key
@@ -316,7 +316,7 @@ resource "aws_cloudwatch_metric_alarm" "lambda_duration" {
   extended_statistic  = "p99"
   period              = 300
   evaluation_periods  = 2
-  threshold           = var.lambda_timeout * 1000 * 0.8  # 80% of timeout
+  threshold           = var.lambda_timeout * 1000 * 0.8 # 80% of timeout
   comparison_operator = "GreaterThanThreshold"
   treat_missing_data  = "notBreaching"
 
